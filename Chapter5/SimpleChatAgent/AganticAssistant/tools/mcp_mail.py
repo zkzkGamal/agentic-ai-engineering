@@ -1,19 +1,14 @@
 from langchain.tools import tool
-from mcp import ClientSession  # MCP client
-from mcp.client.sse import sse_client
-import environ , pathlib , logging
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+from .mcp_client import call_mcp_tool
 
-base_path = pathlib.Path(__file__).parent.parent
-e = environ.Env()
-e.read_env(str(base_path / ".env"))
 
-MCP_SERVER_URL = e('MCP_SERVER_URL', default='http://localhost:8000')
+# Each wrapper returns the server's answer as text, or an "ERROR: ..." message.
+# It never returns [], {} or True/False on its own: the agent would read that as
+# "your inbox is empty" or "the email was sent" when it does not know.
 
 @tool()
-async def send_email(subject: str, body: str, to_email: list[str]):
+async def send_email(subject: str, body: str, to_email: list[str]) -> str:
     """
         Send an email.
         args:
@@ -21,57 +16,26 @@ async def send_email(subject: str, body: str, to_email: list[str]):
             body: str
             to_email: list[str]
         returns:
-            bool
+            the server's reply, or an ERROR message if the email was not sent
     """
-    try:
-        async with sse_client(f"{MCP_SERVER_URL.rstrip('/')}/sse") as (read, write):
-            async with ClientSession(read, write) as session:
-                await session.initialize()
-                await session.call_tool("send_email", arguments={"subject": subject, "body": body, "to_email": to_email})
-        logger.info(f"Email sent successfully to {to_email}.")
-        return True
-    except Exception as e:
-        logger.error(f"Failed to send email: {e}")
-        return False
+    return await call_mcp_tool(
+        "send_email", {"subject": subject, "body": body, "to_email": to_email}
+    )
+
 
 @tool()
-async def check_inbox(limit: int = 5) -> list:
+async def check_inbox(limit: int = 5) -> str:
     """Fetch recent emails from inbox. Returns list of dicts with subject, from, body snippet."""
-    try:
-        async with sse_client(f"{MCP_SERVER_URL.rstrip('/')}/sse") as (read, write):
-            async with ClientSession(read, write) as session:
-                await session.initialize()
-                emails = await session.call_tool("check_inbox", arguments={"limit": limit})
-        logger.info(f"Fetched {len(emails)} emails from inbox.")
-        return emails
-    except Exception as e:
-        logger.error(f"Failed to check inbox: {e}")
-        return []
+    return await call_mcp_tool("check_inbox", {"limit": limit})
+
 
 @tool()
-async def read_email(email_id: str) -> dict:
+async def read_email(email_id: str) -> str:
     """Read a specific email by its ID."""
-    try:
-        async with sse_client(f"{MCP_SERVER_URL.rstrip('/')}/sse") as (read, write):
-            async with ClientSession(read, write) as session:
-                await session.initialize()
-                email = await session.call_tool("read_email", arguments={"email_id": email_id})
-        logger.info(f"Read email with ID: {email_id}")
-        return email
-    except Exception as e:
-        logger.error(f"Failed to read email: {e}")
-        return {}
+    return await call_mcp_tool("read_email", {"email_id": email_id})
+
 
 @tool()
-async def reply_to_email(email_id: str, body: str) -> bool:
+async def reply_to_email(email_id: str, body: str) -> str:
     """Reply to a specific email by its ID."""
-    try:
-        async with sse_client(f"{MCP_SERVER_URL.rstrip('/')}/sse") as (read, write):
-            async with ClientSession(read, write) as session:
-                await session.initialize()
-                await session.call_tool("reply_to_email", arguments={"email_id": email_id, "body": body})
-        logger.info(f"Replied to email with ID: {email_id}")
-        return True
-    except Exception as e:
-        logger.error(f"Failed to reply to email: {e}")
-        return False
+    return await call_mcp_tool("reply_to_email", {"email_id": email_id, "body": body})

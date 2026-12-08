@@ -47,4 +47,5 @@ def read_email(email_id: str) -> dict:
             return emails
     except Exception as e:
         logger.error(f"Failed to read email: {e}")
-        return {}
+        # Re-raise so MCP marks the result as an error; a fake value would look like a real answer.
+        raise

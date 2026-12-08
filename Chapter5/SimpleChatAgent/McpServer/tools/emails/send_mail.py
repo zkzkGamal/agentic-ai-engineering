@@ -51,4 +51,5 @@ def send_email(subject: str, body: str, to_email: list[str]):
         return True
     except Exception as e:
         logger.error(f"Failed to send email: {e}")
-        return False
+        # Re-raise so MCP marks the result as an error; a fake value would look like a real answer.
+        raise

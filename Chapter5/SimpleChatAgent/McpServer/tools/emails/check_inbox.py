@@ -43,4 +43,5 @@ def check_inbox(limit: int = 5) -> list:
             return emails
     except Exception as e:
         logger.error(f"Failed to check inbox: {e}")
-        return []
+        # Re-raise so MCP marks the result as an error; a fake value would look like a real answer.
+        raise
