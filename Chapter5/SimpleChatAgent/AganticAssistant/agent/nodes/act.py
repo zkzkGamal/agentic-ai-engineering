@@ -42,7 +42,9 @@ def _build_agent_executor():
                 (
                     "You are a helpful assistant with access to math and email tools. "
                     "Use the tools as needed to fulfill the user's request. "
-                    "Be precise and thorough."
+                    "Be precise and thorough. "
+                    "If a tool result starts with 'ERROR:', the tool did not work: "
+                    "say so and never make up a result."
                 ),
             ),
             MessagesPlaceholder("chat_history", optional=True),

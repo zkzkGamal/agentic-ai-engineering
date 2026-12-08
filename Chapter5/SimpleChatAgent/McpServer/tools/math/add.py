@@ -25,4 +25,5 @@ def add(args: list = None, kwargs: dict = None) -> float:
         return total
     except Exception as e:
         logger.error(f"Failed to add: {e}")
-        return f"Error executing tool add: {e}"
+        # Re-raise so MCP marks the result as an error; a fake value would look like a real answer.
+        raise

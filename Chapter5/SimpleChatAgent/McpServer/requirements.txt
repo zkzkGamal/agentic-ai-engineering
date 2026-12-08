@@ -1,5 +1,6 @@
 # mcp server
-mcp[cli]
+# mcp 2.x renamed FastMCP to MCPServer and changed other APIs; this code is written for 1.x.
+mcp[cli]>=1.26,<2
 ollama
 httpx
 

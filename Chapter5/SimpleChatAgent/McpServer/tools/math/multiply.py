@@ -30,4 +30,5 @@ def multiply(args: list = None, kwargs: dict = None) -> float:
         return res
     except Exception as e:
         logger.error(f"Failed to multiply: {e}")
-        return f"Error executing tool multiply: {e}"
+        # Re-raise so MCP marks the result as an error; a fake value would look like a real answer.
+        raise
